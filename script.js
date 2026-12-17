@@ -6,10 +6,21 @@ const ageError = document.querySelector("#age-error");
 const coverageError = document.querySelector("#coverage-error");
 const businessTypeError = document.querySelector("#business-type-error");
 const result = document.querySelector("#result");
+const startOverButton = document.querySelector("#start-over");
 
 function showError(field, errorParagraph, message) {
   errorParagraph.textContent = message;
   field.setAttribute("aria-invalid", "true");
+}
+
+function clearMessages() {
+  ageError.textContent = "";
+  coverageError.textContent = "";
+  businessTypeError.textContent = "";
+  ageField.removeAttribute("aria-invalid");
+  coverageField.removeAttribute("aria-invalid");
+  businessTypeField.removeAttribute("aria-invalid");
+  result.textContent = "";
 }
 
 form.addEventListener("submit", (event) => {
@@ -19,13 +30,7 @@ form.addEventListener("submit", (event) => {
   const coverageText = coverageField.value;
   const businessType = businessTypeField.value;
 
-  ageError.textContent = "";
-  coverageError.textContent = "";
-  businessTypeError.textContent = "";
-  ageField.removeAttribute("aria-invalid");
-  coverageField.removeAttribute("aria-invalid");
-  businessTypeField.removeAttribute("aria-invalid");
-  result.textContent = "";
+  clearMessages();
 
   const age = Number(ageText);
   const coverage = Number(coverageText);
@@ -73,4 +78,10 @@ form.addEventListener("submit", (event) => {
     (coverage / 1000) * rates[businessType] * ageFactor,
   );
   result.textContent = `Estimated yearly premium: $${premium}`;
+});
+
+startOverButton.addEventListener("click", () => {
+  form.reset();
+  clearMessages();
+  ageField.focus();
 });
