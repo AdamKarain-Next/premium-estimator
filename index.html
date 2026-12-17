@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Premium Estimator</title>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Premium Estimator</h1>
+      <form id="estimate-form" novalidate>
+        <div>
+          <label for="age">Age (18 to 100)</label>
+          <input
+            id="age"
+            name="age"
+            type="number"
+            min="18"
+            max="100"
+            step="1"
+            aria-describedby="age-error"
+            required
+          />
+          <p id="age-error"></p>
+        </div>
+
+        <div>
+          <label for="coverage"
+            >Coverage amount in dollars (10,000 to 1,000,000)</label
+          >
+          <input
+            id="coverage"
+            name="coverage"
+            type="number"
+            min="10000"
+            max="1000000"
+            step="1000"
+            aria-describedby="coverage-error"
+            required
+          />
+          <p id="coverage-error"></p>
+        </div>
+
+        <div>
+          <label for="business-type">Business type</label>
+          <select
+            id="business-type"
+            name="businessType"
+            aria-describedby="business-type-error"
+            required
+          >
+            <option value="">Choose a business type</option>
+            <option value="bakery">Bakery</option>
+            <option value="cafe">Cafe</option>
+            <option value="roofing">Roofing contractor</option>
+          </select>
+          <p id="business-type-error"></p>
+        </div>
+
+        <button type="submit">Get my estimate</button>
+      </form>
+      <p id="result" aria-live="polite"></p>
+    </main>
+  </body>
+</html>
