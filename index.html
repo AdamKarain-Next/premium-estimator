@@ -58,6 +58,21 @@
           <p id="business-type-error"></p>
         </div>
 
+        <div>
+          <label for="zip">ZIP code (5 digits)</label>
+          <input
+            id="zip"
+            name="zip"
+            type="text"
+            inputmode="numeric"
+            autocomplete="postal-code"
+            maxlength="5"
+            aria-describedby="zip-error"
+            required
+          />
+          <p id="zip-error"></p>
+        </div>
+
         <button type="submit">Get my estimate</button>
         <button type="button" id="start-over">Start over</button>
       </form>
