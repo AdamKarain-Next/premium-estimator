@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "serve ."
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "npm run build && serve ."
   },
   "devDependencies": {
-    "serve": "^14.2.8"
+    "serve": "^14.2.8",
+    "typescript": "5.9"
   }
 }

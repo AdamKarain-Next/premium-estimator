@@ -1,22 +1,59 @@
-const form = document.querySelector("#estimate-form");
-const ageField = document.querySelector("#age");
-const coverageField = document.querySelector("#coverage");
-const businessTypeField = document.querySelector("#business-type");
-const zipField = document.querySelector("#zip");
-const ageError = document.querySelector("#age-error");
-const coverageError = document.querySelector("#coverage-error");
-const businessTypeError = document.querySelector("#business-type-error");
-const zipError = document.querySelector("#zip-error");
-const result = document.querySelector("#result");
-const startOverButton = document.querySelector("#start-over");
-const submitButton = document.querySelector('button[type="submit"]');
+type BusinessType = "bakery" | "cafe" | "roofing";
 
-function showError(field, errorParagraph, message) {
+interface EstimateValues {
+  age: number;
+  coverage: number;
+  businessType: BusinessType;
+  zip: string;
+}
+
+interface Place {
+  city: string;
+  state: string;
+}
+
+interface ZipPlace {
+  "place name": string;
+  "state abbreviation": string;
+}
+
+interface ZipResponse {
+  places: ZipPlace[];
+}
+
+function mustFind<T extends Element>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (element === null) {
+    throw new Error(`Element not found: ${selector}`);
+  }
+  return element;
+}
+
+const form = mustFind<HTMLFormElement>("#estimate-form");
+const ageField = mustFind<HTMLInputElement>("#age");
+const coverageField = mustFind<HTMLInputElement>("#coverage");
+const businessTypeField = mustFind<HTMLSelectElement>("#business-type");
+const zipField = mustFind<HTMLInputElement>("#zip");
+const ageError = mustFind<HTMLParagraphElement>("#age-error");
+const coverageError = mustFind<HTMLParagraphElement>("#coverage-error");
+const businessTypeError = mustFind<HTMLParagraphElement>(
+  "#business-type-error",
+);
+const zipError = mustFind<HTMLParagraphElement>("#zip-error");
+const result = mustFind<HTMLParagraphElement>("#result");
+const startOverButton = mustFind<HTMLButtonElement>("#start-over");
+const submitButton = mustFind<HTMLButtonElement>('button[type="submit"]');
+
+function showError(
+  field: HTMLInputElement | HTMLSelectElement,
+  errorParagraph: HTMLParagraphElement,
+  message: string,
+): void {
   errorParagraph.textContent = message;
   field.setAttribute("aria-invalid", "true");
 }
 
-function clearMessages() {
+function clearMessages(): void {
   ageError.textContent = "";
   coverageError.textContent = "";
   businessTypeError.textContent = "";
@@ -28,7 +65,14 @@ function clearMessages() {
   result.textContent = "";
 }
 
-async function lookupPlace(zip) {
+function parseBusinessType(text: string): BusinessType | null {
+  if (text === "bakery" || text === "cafe" || text === "roofing") {
+    return text;
+  }
+  return null;
+}
+
+async function lookupPlace(zip: string): Promise<Place | null> {
   const response = await fetch(`https://api.zippopotam.us/us/${zip}`);
 
   if (response.status === 404) {
@@ -37,7 +81,7 @@ async function lookupPlace(zip) {
     throw new Error(`ZIP service answered ${response.status}`);
   }
 
-  const data = await response.json();
+  const data: ZipResponse = await response.json();
   const place = data.places[0];
   return {
     city: place["place name"],
@@ -50,7 +94,7 @@ form.addEventListener("submit", async (event) => {
 
   const ageText = ageField.value;
   const coverageText = coverageField.value;
-  const businessType = businessTypeField.value;
+  const businessType = parseBusinessType(businessTypeField.value);
   const zipText = zipField.value.trim();
 
   clearMessages();
@@ -79,7 +123,7 @@ form.addEventListener("submit", async (event) => {
     hasError = true;
   }
 
-  if (businessType === "") {
+  if (businessType === null) {
     showError(businessTypeField, businessTypeError, "Choose a business type.");
     hasError = true;
   }
@@ -93,21 +137,36 @@ form.addEventListener("submit", async (event) => {
   }
 
   if (hasError) {
-    form.querySelector('[aria-invalid="true"]').focus();
+    const firstInvalid = form.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
+    if (firstInvalid !== null) {
+      firstInvalid.focus();
+    }
     return;
   }
 
-  const rates = { bakery: 2, cafe: 3, roofing: 9 };
+  if (businessType === null) {
+    return;
+  }
+
+  const values: EstimateValues = { age, coverage, businessType, zip: zipText };
+
+  const rates: Record<BusinessType, number> = {
+    bakery: 2,
+    cafe: 3,
+    roofing: 9,
+  };
 
   let ageFactor = 1;
-  if (age <= 24) {
+  if (values.age <= 24) {
     ageFactor = 1.5;
-  } else if (age >= 60) {
+  } else if (values.age >= 60) {
     ageFactor = 1.25;
   }
 
   const premium = Math.round(
-    (coverage / 1000) * rates[businessType] * ageFactor,
+    (values.coverage / 1000) * rates[values.businessType] * ageFactor,
   );
 
   result.textContent = "Checking your ZIP code...";
@@ -115,7 +174,7 @@ form.addEventListener("submit", async (event) => {
   startOverButton.disabled = true;
 
   try {
-    const place = await lookupPlace(zipText);
+    const place = await lookupPlace(values.zip);
 
     if (place === null) {
       result.textContent = "";
