@@ -72,6 +72,14 @@ function parseBusinessType(text: string): BusinessType | null {
   return null;
 }
 
+function formatPrice(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 async function lookupPlace(zip: string): Promise<Place | null> {
   const response = await fetch(`https://api.zippopotam.us/us/${zip}`);
 
@@ -187,7 +195,7 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
-    result.textContent = `Estimated yearly premium: $${premium} for a business in ${place.city}, ${place.state}`;
+    result.textContent = `Estimated yearly premium: ${formatPrice(premium)} for a business in ${place.city}, ${place.state}`;
   } catch (error) {
     console.error(error);
     result.textContent =
